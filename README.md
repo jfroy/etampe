@@ -118,6 +118,16 @@ spec:
 
 Point in-cluster apps at `etampe.default.svc.cluster.local:2525`. Scrape `http://etampe:8080/metrics`.
 
+## Releases
+
+Releases are automatic. Renovate merges minor, patch and digest updates once CI
+passes. release-please keeps a release pull request open for everything merged
+since the last tag and merges it every Monday; the tag it pushes builds
+`ghcr.io/jfroy/etampe` for amd64 and arm64, signed with cosign keyless.
+Use conventional commits: `feat` and `fix` (including `fix(deps)` for anything
+that ships in the image) cut a release, `chore`, `ci` and `docs` do not. Run the
+release-please workflow by hand to release before Monday.
+
 ## See also
 
 - https://github.com/imrasalghul/mailbridge

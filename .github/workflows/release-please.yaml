@@ -1,0 +1,56 @@
+name: release-please
+
+# Keep a release pull request open for whatever merged since the last tag,
+# merge it weekly, then tag and release once it lands. Runs as the daddy-ro
+# GitHub App: pull requests, merges and tags made with GITHUB_TOKEN would not
+# trigger the CI, image and release workflows.
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "31 15 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-please
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    runs-on: ubuntu-latest
+    steps:
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.DADDY_RO_CLIENT_ID }}
+          private-key: ${{ secrets.DADDY_RO_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
+      - id: rp
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ steps.app.outputs.token }}
+
+      - if: github.event_name != 'push'
+        name: Merge the release pull request once CI passes
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          GH_REPO: ${{ github.repository }}
+          RP_PR: ${{ steps.rp.outputs.pr }}
+        run: |
+          pr="$(jq -r '.number // empty' <<< "${RP_PR:-null}")"
+          if [ -z "$pr" ]; then
+            pr="$(gh pr list --state open --label 'autorelease: pending' \
+              --json number --jq '.[0].number // empty')"
+          fi
+          if [ -z "$pr" ]; then
+            echo "nothing to release"
+            exit 0
+          fi
+          gh pr merge "$pr" --auto --squash
