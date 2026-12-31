@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.9](https://github.com/jfroy/etampe/compare/v0.3.8...v0.3.9) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update module github.com/emersion/go-smtp to v0.26.1 ([#48](https://github.com/jfroy/etampe/issues/48)) ([27be852](https://github.com/jfroy/etampe/commit/27be85242b1f9a42387f9f9ce4d07d36ec853e29))
+
 ## [0.3.8](https://github.com/jfroy/etampe/compare/v0.3.7...v0.3.8) (2026-12-21)
 
 
